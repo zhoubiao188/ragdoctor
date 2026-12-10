@@ -105,12 +105,21 @@ def main(fast: bool = False) -> int:
     banner("五、切片把天花板砍掉了多少")
     ceil_rows = []
     for chunker, size in (("fixed", 120), ("fixed", 200), ("fixed", 300), ("sentence", 140), ("heading", 120), ("heading", 240), ("heading", 480)):
-        r = rd.run(docs, items, base_cfg.with_(chunker=chunker, chunk_size=size))
+        r = rd.run(docs, items, base_cfg.with_(chunker=chunker, chunk_size=size, overlap=40))
         ceil_rows.append(
             [f"{chunker}{size}", r.n_chunks, f"{r.chunk_chars:.0f}", rd.report.pct(r.ceiling),
              rd.report.pct(r.efficiency), rd.report.pct(r.all_at_k), r.counts()["SPLIT"], r.counts()["ABSENT"]]
         )
     print(rd.md_table(["切片", "片段数", "平均字数", "天花板", "链路效率", "全证据@3", "被切断", "不在索引"], ceil_rows))
+
+    print()
+    print("重叠度扫描（fixed200）：重叠必须不小于你承诺不切断的最长证据")
+    ov_rows = []
+    for ov in (40, 60, 79, 80, 120):
+        r = rd.run(docs, items, base_cfg.with_(chunker="fixed", chunk_size=200, overlap=ov))
+        ov_rows.append([ov, r.n_chunks, rd.report.pct(r.ceiling), r.counts()["SPLIT"],
+                        rd.report.pct(r.all_at_k), f"{r.cost:.0f}"])
+    print(rd.md_table(["重叠字数", "片段数", "天花板", "被切断条数", "全证据@3", "上下文汉字"], ov_rows))
 
     banner("六、0.03 分之差：一次『加强标题信号』的改动如何翻掉一条查询")
     q02 = next(it for it in items if it.qid == "Q02")
