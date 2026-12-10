@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ragdoctor"
+version = "1.0.0"
+description = "Stage-level diagnostics for RAG retrieval pipelines: chunking ceiling vs ranking efficiency, zero dependencies."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "zhoubiao188" }]
+keywords = ["rag", "retrieval", "evaluation", "bm25", "diagnostics"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+
+[project.scripts]
+ragdoctor = "ragdoctor.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ragdoctor*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
